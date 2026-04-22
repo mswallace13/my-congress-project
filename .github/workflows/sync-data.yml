@@ -1,0 +1,23 @@
+name: Sync Legislator Data
+on:
+  schedule:
+    - cron: '0 0 * * *' # Runs once every day at midnight
+  workflow_dispatch:   # Allows you to run it manually
+
+jobs:
+  update-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout your repo
+        uses: actions/checkout@v4
+
+      - name: Download latest JSON
+        run: curl -o legislators-social-media.json https://unitedstates.github.io/congress-legislators/legislators-social-media.json
+
+      - name: Commit and Push if changed
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "actions@github.com"
+          git add legislators-social-media.json
+          git commit -m "Update social media data from source" || exit 0
+          git push
